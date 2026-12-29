@@ -113,7 +113,7 @@ class Island3DEngine {
     const rx = x * cy - z * sy;
     const rz = x * sy + z * cy;
     const ry = y * cp - rz * sp;
-    const depth = y * sp + rz * cp;
+    const depth = -(y * sp + rz * cp);
 
     const baseScale = Math.min(this.width, this.height) * 0.088 * this.zoom;
     const fov = 18;
