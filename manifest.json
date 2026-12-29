@@ -1,7 +1,7 @@
 {
-  "name": "ソラリス・バレー v4 — 3Dエリア探索＆NPCストーリーRPG",
-  "short_name": "ソラリスv4",
-  "description": "ソラリスの町・試練の森・古代の丘を場面切り替えで冒険！NPCと会話してストーリーを進め、町の跡地復興とモンスター討伐を楽しむ3Dアクション開拓RPG",
+  "name": "ソラリス・バレー v5 — 3D背後視点オープン探索RPG",
+  "short_name": "ソラリスv5",
+  "description": "原神風の背後追従3D視点で6つの広大なエリアを冒険！NPC会話でストーリーを進め、町の跡地復興とモンスター討伐を楽しむPWA 3DアクションRPG",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",

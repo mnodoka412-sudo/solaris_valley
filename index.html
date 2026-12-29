@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>ソラリス・バレー v4 | 3Dエリア探索＆NPCストーリーRPG</title>
+  <title>ソラリス・バレー v5 | 3D背後視点オープン探索RPG</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -32,6 +32,7 @@
     <div class="q-desc" id="q-desc">町にいるライラに近づいて話そう</div>
   </div>
   <div class="zone-badge" id="zone-badge">🏘 ソラリスの町</div>
+  <div class="cam-hint">画面ドラッグでカメラ回転 / ホイールで距離調整</div>
 
   <div class="toast" id="toast"></div>
 
@@ -48,7 +49,7 @@
 
   <div class="hud-bottom">
     <div class="nav-row">
-      <button class="nav-btn" id="btn-codex">📖 実績</button>
+      <button class="nav-btn" id="btn-codex">📖 エリア・実績</button>
       <button class="nav-btn primary" id="btn-next-day">🌙 次の日へ</button>
     </div>
   </div>
@@ -62,9 +63,9 @@
 
   <div id="title-screen">
     <h1>ソラリス・バレー</h1>
-    <p class="subtitle">ソラリスの町・モンスターの森・古代灯台の丘を場面切り替えで冒険！NPCに話しかけてストーリーを進めよう。</p>
+    <p class="subtitle">原神風の背後追従3D視点で全6エリア（町・森・洞窟・丘・市場・浜辺）を冒険！NPCに話しかけてストーリーを進めよう。</p>
     <button class="start-btn" id="start-btn">▶ はじめる / つづきから</button>
-    <div class="start-hint">PC: WASDで移動 / Spaceで攻撃 / Eで話す・復興<br>スマホ: 十字キー＆ボタン / ポータルに入ると場面切り替え！</div>
+    <div class="start-hint">PC: WASDで前後左右 / Spaceで攻撃 / Eで話す・復興 / ドラッグで視点回転<br>スマホ: 十字キー＆ボタン / 画面スワイプでカメラ回転</div>
   </div>
 
   <script src="./game_data.js"></script>
