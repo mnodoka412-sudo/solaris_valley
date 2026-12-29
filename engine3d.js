@@ -184,14 +184,15 @@ class Island3DEngine {
     const p011 = this.project(cx - hw, baseY + h, cz + hd);
 
     const faces = [
-      { pts: [p000, p100, p110, p010], c: leftC, d: (p000.depth + p100.depth) / 2 },
-      { pts: [p100, p101, p111, p110], c: rightC, d: (p100.depth + p101.depth) / 2 },
-      { pts: [p101, p001, p011, p111], c: leftC, d: (p101.depth + p001.depth) / 2 },
-      { pts: [p001, p000, p010, p011], c: rightC, d: (p001.depth + p000.depth) / 2 }
-    ].sort((a, b) => b.d - a.d);
+      { pts: [p000, p100, p110, p010], c: leftC, d: (p000.depth + p100.depth + p010.depth + p110.depth) / 4 },
+      { pts: [p100, p101, p111, p110], c: rightC, d: (p100.depth + p101.depth + p110.depth + p111.depth) / 4 },
+      { pts: [p101, p001, p011, p111], c: leftC, d: (p101.depth + p001.depth + p011.depth + p111.depth) / 4 },
+      { pts: [p001, p000, p010, p011], c: rightC, d: (p001.depth + p000.depth + p010.depth + p011.depth) / 4 }
+    ].sort((a, b) => a.d - b.d);
 
-    faces.slice(2).forEach(f => this._drawPoly(f.pts, f.c, "rgba(0,0,0,0.12)"));
-    this._drawPoly([p010, p110, p111, p011], topC, "rgba(255,255,255,0.16)");
+    // Draw only the two front-facing side walls (smaller depth = closer to camera)
+    faces.slice(0, 2).forEach(f => this._drawPoly(f.pts, f.c, null));
+    this._drawPoly([p010, p110, p111, p011], topC, "rgba(255,255,255,0.10)");
   }
 
   render(seasonIdx = 0, dayRatio = 0.35, state = null) {
