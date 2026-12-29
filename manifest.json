@@ -1,6 +1,6 @@
 {
-  "name": "ソラリス・バレー v7 — アニメ調3Dオープン探索RPG",
-  "short_name": "ソラリスv7",
+  "name": "ソラリス・バレー v8 — アニメ調3Dオープン探索RPG",
+  "short_name": "ソラリスv8",
   "description": "カスタムテクスチャ＆セルシェーディング（アニメ調）の背後視点3Dオープン探索RPG PWA",
   "start_url": "./index.html",
   "display": "standalone",

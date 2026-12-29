@@ -1,4 +1,4 @@
-const CACHE_NAME = 'solaris-valley-v7';
+const CACHE_NAME = 'solaris-valley-v8';
 const ASSETS = [
   './', './index.html', './style.css', './engine3d.js', './game_data.js', './app.js', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png',

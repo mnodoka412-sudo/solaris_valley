@@ -1,5 +1,5 @@
 (() => {
-  const SAVE_KEY = "solaris_valley_save_v7";
+  const SAVE_KEY = "solaris_valley_save_v8";
   const DATA = window.GAME_DATA;
 
   function buildProps(sceneId) {

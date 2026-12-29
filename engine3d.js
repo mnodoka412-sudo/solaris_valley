@@ -1,4 +1,4 @@
-// Anime Cel-Shaded 3D Third-Person Engine v7 (Perspective ground & character rotation!)
+// Anime Cel-Shaded 3D Third-Person Engine v8 (Backface culling, face depth-sorting & richer silhouettes!)
 class OpenWorld3DEngine {
   constructor(canvas) {
     this.canvas = canvas;
@@ -88,51 +88,105 @@ class OpenWorld3DEngine {
     if (!p) return;
     const w = Math.max(4, p.scale * rx);
     const h = Math.max(2, w * 0.36);
-    this.ctx.fillStyle = "rgba(18, 28, 42, 0.28)";
+    const g = this.ctx.createRadialGradient(p.x, p.y, w * 0.1, p.x, p.y, w);
+    g.addColorStop(0, "rgba(14, 24, 38, 0.38)");
+    g.addColorStop(1, "rgba(14, 24, 38, 0)");
+    this.ctx.fillStyle = g;
     this.ctx.beginPath();
     this.ctx.ellipse(p.x, p.y, w, h, 0, 0, Math.PI * 2);
     this.ctx.fill();
   }
 
-  _drawCelBox(cx, baseY, cz, w, h, d, color, camX, camY, camZ, outlineColor = "rgba(22,30,46,0.42)", yaw = 0) {
+  // Properly backface-culled & depth-sorted 3D box (eliminates see-through faces!)
+  _drawCelBox(cx, baseY, cz, w, h, d, color, camX, camY, camZ, outlineColor = "rgba(20,28,44,0.34)", yaw = 0) {
     const hw = w / 2, hd = d / 2;
     const localCorners = [
       [-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]
     ];
-    const pts = [];
-    for (const [lx, lz] of localCorners) {
-      const [rx, rz] = this._rotateXZ(lx, lz, yaw);
-      pts.push(this.project(cx + rx, baseY, cz + rz, camX, camY, camZ));
+    const worldPts = [];
+    const projPts = [];
+    for (let layer = 0; layer < 2; layer++) {
+      const y = layer === 0 ? baseY : baseY + h;
+      for (const [lx, lz] of localCorners) {
+        const [rx, rz] = this._rotateXZ(lx, lz, yaw);
+        const wx = cx + rx, wz = cz + rz;
+        worldPts.push([wx, y, wz]);
+        projPts.push(this.project(wx, y, wz, camX, camY, camZ));
+      }
     }
-    for (const [lx, lz] of localCorners) {
-      const [rx, rz] = this._rotateXZ(lx, lz, yaw);
-      pts.push(this.project(cx + rx, baseY + h, cz + rz, camX, camY, camZ));
+    if (projPts.some(p => !p)) return;
+
+    // Directional sun vector (normalized)
+    const sun = { x: 0.55, y: 0.72, z: 0.42 };
+    const faces = [
+      { idx: [0, 1, 5, 4], baseShade: 0.90 }, // -Z
+      { idx: [1, 2, 6, 5], baseShade: 0.96 }, // +X
+      { idx: [2, 3, 7, 6], baseShade: 0.88 }, // +Z
+      { idx: [3, 0, 4, 7], baseShade: 0.82 }, // -X
+      { idx: [4, 5, 6, 7], baseShade: 1.15 }, // +Y top
+      { idx: [3, 2, 1, 0], baseShade: 0.65 }  // -Y bottom
+    ];
+
+    const visibleFaces = [];
+    for (const f of faces) {
+      const a = worldPts[f.idx[0]], b = worldPts[f.idx[1]], c = worldPts[f.idx[2]];
+      const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+      const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      let nx = uy * vz - uz * vy;
+      let ny = uz * vx - ux * vz;
+      let nz = ux * vy - uy * vx;
+      const nLen = Math.hypot(nx, ny, nz) || 1;
+      nx /= nLen; ny /= nLen; nz /= nLen;
+
+      // Ensure outward normal relative to box center
+      const midX = (a[0] + c[0]) * 0.5 - cx;
+      const midY = (a[1] + c[1]) * 0.5 - (baseY + h * 0.5);
+      const midZ = (a[2] + c[2]) * 0.5 - cz;
+      if (nx * midX + ny * midY + nz * midZ < 0) { nx = -nx; ny = -ny; nz = -nz; }
+
+      // Backface culling against camera ray
+      const toCamX = camX - (a[0] + c[0]) * 0.5;
+      const toCamY = camY - (a[1] + c[1]) * 0.5;
+      const toCamZ = camZ - (a[2] + c[2]) * 0.5;
+      if (nx * toCamX + ny * toCamY + nz * toCamZ <= 0.02) continue;
+
+      const ndotl = Math.max(0, nx * sun.x + ny * sun.y + nz * sun.z);
+      // Cel-shaded 2-step toon lighting
+      const toon = ndotl > 0.58 ? 1.12 : (ndotl > 0.22 ? 0.96 : 0.78);
+      const avgDepth = (projPts[f.idx[0]].depth + projPts[f.idx[1]].depth + projPts[f.idx[2]].depth + projPts[f.idx[3]].depth) * 0.25;
+      visibleFaces.push({ idx: f.idx, shade: f.baseShade * toon, depth: avgDepth });
     }
-    if (pts.some(p => !p)) return;
+
+    // Back-to-front face ordering
+    visibleFaces.sort((a, b) => b.depth - a.depth);
     const ctx = this.ctx;
     const isHex = color[0] === "#";
-    const faces = [
-      { idx: [0,1,5,4], shade: 0.90 },
-      { idx: [1,2,6,5], shade: 1.04 },
-      { idx: [2,3,7,6], shade: 0.78 },
-      { idx: [3,0,4,7], shade: 0.86 },
-      { idx: [4,5,6,7], shade: 1.16 }
-    ];
-    for (const f of faces) {
+    for (const f of visibleFaces) {
       ctx.fillStyle = isHex ? this._shadeHex(color, f.shade) : color;
       ctx.beginPath();
-      ctx.moveTo(pts[f.idx[0]].x, pts[f.idx[0]].y);
-      ctx.lineTo(pts[f.idx[1]].x, pts[f.idx[1]].y);
-      ctx.lineTo(pts[f.idx[2]].x, pts[f.idx[2]].y);
-      ctx.lineTo(pts[f.idx[3]].x, pts[f.idx[3]].y);
+      ctx.moveTo(projPts[f.idx[0]].x, projPts[f.idx[0]].y);
+      ctx.lineTo(projPts[f.idx[1]].x, projPts[f.idx[1]].y);
+      ctx.lineTo(projPts[f.idx[2]].x, projPts[f.idx[2]].y);
+      ctx.lineTo(projPts[f.idx[3]].x, projPts[f.idx[3]].y);
       ctx.closePath();
       ctx.fill();
       if (outlineColor) {
         ctx.strokeStyle = outlineColor;
-        ctx.lineWidth = 1.25;
+        ctx.lineWidth = 1.05;
         ctx.stroke();
       }
     }
+  }
+
+  _drawTree(x, z, camX, camY, camZ) {
+    this._drawShadow(x, z, 1.05, camX, camY, camZ);
+    // Trunk
+    this._drawCelBox(x, 0, z, 0.44, 1.35, 0.44, "#6e472b", camX, camY, camZ);
+    // Layered anime foliage clusters (no hollow gap!)
+    this._drawCelBox(x, 1.15, z, 1.85, 1.05, 1.85, "#27854b", camX, camY, camZ);
+    this._drawCelBox(x - 0.35, 1.65, z + 0.25, 1.15, 0.85, 1.15, "#339e5a", camX, camY, camZ);
+    this._drawCelBox(x + 0.32, 1.72, z - 0.22, 1.12, 0.82, 1.12, "#39ab63", camX, camY, camZ);
+    this._drawCelBox(x, 2.15, z, 1.35, 0.92, 1.35, "#4ac273", camX, camY, camZ);
   }
 
   _drawHumanoid(x, z, tunic, hair, skin, walking, camX, camY, camZ, attackTimer = 0, yaw = 0) {
@@ -160,10 +214,9 @@ class OpenWorld3DEngine {
     this._drawCelBox(ax2, 0.60 + bob + swing * 0.5, az2, 0.14, 0.50, 0.14, tunic, camX, camY, camZ, undefined, yaw);
 
     this._drawCelBox(x, 1.18 + bob, z, 0.38, 0.38, 0.36, skin, camX, camY, camZ, undefined, yaw);
-    this._drawCelBox(x, 1.46 + bob, z, 0.42, 0.18, 0.40, hair, camX, camY, camZ, undefined, yaw);
-    // Back hair / ponytail faces away from front (+Z in local space)
-    const [bx, bz] = place(0, 0.17);
-    this._drawCelBox(bx, 1.24 + bob, bz, 0.40, 0.24, 0.10, hair, camX, camY, camZ, undefined, yaw);
+    this._drawCelBox(x, 1.46 + bob, z, 0.43, 0.18, 0.41, hair, camX, camY, camZ, undefined, yaw);
+    const [bx, bz] = place(0, 0.18);
+    this._drawCelBox(bx, 1.24 + bob, bz, 0.40, 0.24, 0.11, hair, camX, camY, camZ, undefined, yaw);
 
     if (attackTimer > 0) {
       const [sx, sz] = place(0, -0.9);
@@ -256,30 +309,25 @@ class OpenWorld3DEngine {
 
   _drawPerspectiveGround(sceneDef, camX, camY, camZ, horizonY) {
     const ctx = this.ctx;
-    // Clean, seamless base ground fill (no fixed screen-space tile seams!)
     const gGrad = ctx.createLinearGradient(0, horizonY, 0, this.height);
     gGrad.addColorStop(0, sceneDef.skyBot);
-    gGrad.addColorStop(0.14, this._shadeHex(sceneDef.ground, 1.06));
+    gGrad.addColorStop(0.12, this._shadeHex(sceneDef.ground, 1.08));
     gGrad.addColorStop(0.55, sceneDef.ground);
-    gGrad.addColorStop(1, this._shadeHex(sceneDef.groundAlt || sceneDef.ground, 0.88));
+    gGrad.addColorStop(1, this._shadeHex(sceneDef.groundAlt || sceneDef.ground, 0.86));
     ctx.fillStyle = gGrad;
     ctx.fillRect(0, horizonY, this.width, this.height - horizonY);
 
-    // Subtle 3D world-space ground lines that move with the camera & player
+    // Subtle organic ground patches in world space (no grid lines)
     const half = sceneDef.size / 2;
-    const step = 4;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-    ctx.lineWidth = 1;
-    for (let v = -half; v <= half; v += step) {
-      const p1 = this.project(v, 0.01, -half, camX, camY, camZ);
-      const p2 = this.project(v, 0.01, half, camX, camY, camZ);
-      if (p1 && p2) {
-        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-      }
-      const h1 = this.project(-half, 0.01, v, camX, camY, camZ);
-      const h2 = this.project(half, 0.01, v, camX, camY, camZ);
-      if (h1 && h2) {
-        ctx.beginPath(); ctx.moveTo(h1.x, h1.y); ctx.lineTo(h2.x, h2.y); ctx.stroke();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+    for (let gx = -half; gx <= half; gx += 6) {
+      for (let gz = -half; gz <= half; gz += 6) {
+        const p = this.project(gx, 0.01, gz, camX, camY, camZ);
+        if (p && p.depth < 28) {
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, Math.max(4, p.scale * 1.2), Math.max(2, p.scale * 0.45), 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
   }
@@ -304,12 +352,10 @@ class OpenWorld3DEngine {
 
     for (const pr of props) {
       pushObj(pr.x, pr.z, () => {
-        this._drawShadow(pr.x, pr.z, pr.type === "tree" ? 0.9 : 0.65, camX, camY, camZ);
         if (pr.type === "tree") {
-          this._drawCelBox(pr.x, 0, pr.z, 0.42, 1.4, 0.42, "#754c2e", camX, camY, camZ);
-          this._drawCelBox(pr.x, 1.3, pr.z, 1.75, 1.3, 1.75, "#2f9454", camX, camY, camZ);
-          this._drawCelBox(pr.x, 2.4, pr.z, 1.15, 0.92, 1.15, "#4bc472", camX, camY, camZ);
+          this._drawTree(pr.x, pr.z, camX, camY, camZ);
         } else {
+          this._drawShadow(pr.x, pr.z, 0.7, camX, camY, camZ);
           this._drawCelBox(pr.x, 0, pr.z, 1.2, 0.85, 1.1, "#8fa0b0", camX, camY, camZ);
           this._drawCelBox(pr.x + 0.15, 0.82, pr.z, 0.72, 0.32, 0.68, "#b0c0cf", camX, camY, camZ);
         }
