@@ -1,74 +1,124 @@
 window.GAME_DATA = {
   SEASONS: ["春", "夏", "秋", "冬"],
   CROPS: {
-    turnip: { id: "turnip", name: "スカイ蕪", days: 2, seedCost: 15, sell: 50, color: "#e8f4f8", icon: "🌱", desc: "どの季節でもすぐ育つ天空島の定番作物。" },
-    strawberry: { id: "strawberry", name: "星苺", days: 3, seedCost: 35, sell: 120, color: "#ff5c7c", icon: "🍓", desc: "朝露を吸って輝く甘い果実。" },
-    sunwheat: { id: "sunwheat", name: "太陽麦", days: 4, seedCost: 45, sell: 165, color: "#f5c542", icon: "🌾", desc: "パンや魔導燃料にも使われる黄金の穂。" },
-    crystalflower: { id: "crystalflower", name: "虹結晶花", days: 5, seedCost: 110, sell: 480, color: "#5be3ff", icon: "💎", desc: "浮遊島の核と共鳴して咲く伝説の花。" }
+    turnip: { id: "turnip", name: "スカイ蕪", days: 2, seedCost: 15, sell: 50, color: "#e8f4f8", icon: "🌱" },
+    strawberry: { id: "strawberry", name: "星苺", days: 3, seedCost: 35, sell: 120, color: "#ff5c7c", icon: "🍓" }
   },
-  // Ruined structures in the Town Ruins zone that can be restored!
+  // 3 Separate Scenes / Maps connected by glowing portals!
+  SCENES: {
+    town: {
+      id: "town", name: "🏘 ソラリスの町", size: 12,
+      skyTop: "#1c4b7a", skyMid: "#4d97c4", skyBot: "#bfe3f7",
+      ground: "#68c97b", pathColor: "#b8c0c8",
+      portals: [
+        { x: 11, z: 5, to: "forest", spawnX: 1, spawnZ: 5, label: "→ モンスターの森へ" },
+        { x: 5, z: 0, to: "ruins_hill", spawnX: 5, spawnZ: 9, label: "↑ 古代灯台の丘へ" }
+      ],
+      hasMonsters: false,
+      npcs: [
+        { id: "lyra", name: "ライラ", role: "空の郵便屋", x: 5, z: 6, tunic: "#ff6b81", hair: "#4b2c20", skin: "#ffd9b3" },
+        { id: "ren", name: "レン", role: "見習い鍛冶師", x: 8, z: 4, tunic: "#f39c12", hair: "#2c3e50", skin: "#f5cba7" },
+        { id: "mira", name: "ミラ", role: "植物学者", x: 2, z: 7, tunic: "#2ecc71", hair: "#6c5ce7", skin: "#ffe0bd" }
+      ]
+    },
+    forest: {
+      id: "forest", name: "🌲 モンスターの森", size: 12,
+      skyTop: "#163b36", skyMid: "#2d6a5a", skyBot: "#7fb89e",
+      ground: "#3b804e", pathColor: "#5c4a38",
+      portals: [
+        { x: 0, z: 5, to: "town", spawnX: 10, spawnZ: 5, label: "← ソラリスの町へ" }
+      ],
+      hasMonsters: true,
+      npcs: []
+    },
+    ruins_hill: {
+      id: "ruins_hill", name: "🏛 古代灯台の丘", size: 11,
+      skyTop: "#243b6b", skyMid: "#5b6ea8", skyBot: "#d9c2b2",
+      ground: "#9aa8b8", pathColor: "#cfd8e3",
+      portals: [
+        { x: 5, z: 10, to: "town", spawnX: 5, spawnZ: 1, label: "↓ ソラリスの町へ" }
+      ],
+      hasMonsters: true,
+      npcs: [
+        { id: "sol", name: "ソル", role: "灯台守", x: 5, z: 6, tunic: "#8e44ad", hair: "#dfe6e9", skin: "#f0c095" }
+      ]
+    }
+  },
   RUINS: [
-    { id: "ruin_fountain", name: "祈りの噴水跡", x: 5, z: 5, costG: 100, costWood: 3, costStone: 4, costGel: 2, dailyG: 25, desc: "町の中心にあった噴水。復興すると毎朝+25G＆HP全回復ボーナス。" },
-    { id: "ruin_bakery", name: "崩れた風車パン屋", x: 3, z: 4, costG: 180, costWood: 6, costStone: 5, costGel: 3, dailyG: 50, desc: "かつてのパン屋跡地。復興すると毎朝+50G。" },
-    { id: "ruin_smithy", name: "錆びた鍛冶工房", x: 7, z: 4, costG: 260, costWood: 5, costStone: 8, costGel: 4, dailyG: 75, atkBonus: 8, desc: "復興すると毎朝+75G＆主人公の攻撃力+8！" },
-    { id: "ruin_house", name: "古びた旅人の宿", x: 4, z: 7, costG: 220, costWood: 7, costStone: 5, costGel: 2, dailyG: 60, desc: "冒険者が集う宿屋跡。復興すると毎朝+60G。" },
-    { id: "ruin_beacon", name: "ソラリス灯台跡", x: 6, z: 2, costG: 550, costWood: 12, costStone: 12, costGel: 8, dailyG: 200, desc: "雲海を照らす巨大な灯台。復興するとメインストーリー完全クリア！" }
+    { id: "ruin_fountain", scene: "town", name: "祈りの噴水跡", x: 5, z: 4, costG: 100, costWood: 3, costStone: 3, costGel: 2, dailyG: 30, desc: "町の中心にある噴水跡。復興すると毎朝+30G。" },
+    { id: "ruin_bakery", scene: "town", name: "崩れた風車パン屋", x: 2, z: 4, costG: 180, costWood: 5, costStone: 4, costGel: 3, dailyG: 55, desc: "パン屋跡地。復興すると毎朝+55G。" },
+    { id: "ruin_smithy", scene: "town", name: "錆びた鍛冶工房", x: 8, z: 2, costG: 240, costWood: 5, costStone: 7, costGel: 4, dailyG: 75, atkBonus: 10, desc: "復興すると毎朝+75G＆主人公の攻撃力+10！" },
+    { id: "ruin_beacon", scene: "ruins_hill", name: "ソラリス灯台跡", x: 5, z: 3, costG: 500, costWood: 10, costStone: 10, costGel: 6, dailyG: 200, desc: "雲海を照らす巨大灯台。復興するとメインストーリー完結！" }
   ],
   MONSTERS: {
     slime: { id: "slime", name: "クラウドスライム", hp: 35, atk: 6, gold: 25, drop: "gel", dropName: "雲のゼリー", color: "#5ce1e6" },
     golem: { id: "golem", name: "コケ岩ゴーレム", hp: 70, atk: 12, gold: 55, drop: "stone", dropName: "石材", color: "#8c9ba5" },
-    wisp: { id: "wisp", name: "森の星火ウィスプ", hp: 50, atk: 10, gold: 45, drop: "gel", dropName: "雲のゼリー", color: "#ffd166" }
+    wisp: { id: "wisp", name: "森の星火ウィスプ", hp: 48, atk: 9, gold: 45, drop: "gel", dropName: "雲のゼリー", color: "#ffd166" }
   },
-  VILLAGERS: [
-    { id: "lyra", name: "ライラ", role: "空の郵便屋", fav: "星苺", bio: "町の跡地を調べる少女。森のモンスター退治を手伝ってほしがっている。" },
-    { id: "ren", name: "レン", role: "見習い鍛冶師", fav: "太陽麦", bio: "錆びた鍛冶工房を復興させれば、主人公の剣を鍛えてくれる！" },
-    { id: "mira", name: "ミラ", role: "植物学者", fav: "虹結晶花", bio: "島の中央の畑と森の生態系を研究している。" },
-    { id: "sol", name: "ソル", role: "灯台守", fav: "雲のゼリー", bio: "かつて栄えた『ソラリス王朝』の最後の記録者。" }
-  ],
-  STORY_CHAPTERS: [
+  // Story ONLY advances by talking directly to the NPC with the glowing "!" marker!
+  QUESTS: [
     {
-      chapter: 1, title: "第1章：目覚めた浮遊島",
-      goalText: "WASD（または十字キー）で動き、森でモンスターを2体倒そう",
-      check: (s) => s.stats.slain >= 2, rewardG: 150,
-      scenes: [
-        { sp: "ライラ", txt: "あ、やっと目が覚めた！ここは崩れかけた町の跡地が残る浮遊島『ソラリス・バレー』だよ。" },
-        { sp: "ライラ", txt: "PCならWASDキーで移動＆スペースキーで剣攻撃！スマホなら画面の十字キーと剣ボタンで動けるよ。まずは北や西の森に行ってモンスターから『雲のゼリー』を集めてみて！" }
+      step: 1, npc: "lyra", title: "ライラに話しかけよう",
+      goal: "『ソラリスの町』にいる【ライラ】に近づいて【Eキー/青ボタン】で話そう",
+      dialogue: [
+        "ライラ: やっと起きたんだね！ここは『ソラリスの町』だよ。",
+        "ライラ: 町の東のポータルを抜けた『モンスターの森』に、魔物があふれちゃってるの。",
+        "ライラ: 森でモンスターを2体倒して、また私に報告してくれる？"
       ]
     },
     {
-      chapter: 2, title: "第2章：町の跡地を復興しよう",
-      goalText: "町の跡地（瓦礫）に近づいて『調べる/復興』し、1つ復興しよう",
-      check: (s) => s.stats.restored >= 1, rewardG: 260,
-      scenes: [
-        { sp: "レン", txt: "モンスターを追い払ってくれたのか！助かったぜ。" },
-        { sp: "レン", txt: "素材が集まったら、町にある『祈りの噴水跡』や『崩れた風車パン屋』に近づいて【Eキー】か青いボタンで復興させてみよう！" }
+      step: 2, npc: "lyra", title: "森でモンスターを2体倒そう",
+      goal: "右端のポータルから『モンスターの森』へ行き、2体倒してライラに報告しよう",
+      req: (s) => s.stats.slain >= 2,
+      rewardG: 150,
+      dialogue: [
+        "ライラ: すごい、本当に倒してくれたんだ！はい、報酬の150Gだよ！",
+        "ライラ: 次は鍛冶師の【レン】が話があるみたい。町にいるレンに話しかけてみて！"
       ]
     },
     {
-      chapter: 3, title: "第3章：鍛冶工房と強き剣",
-      goalText: "合計3つの跡地を復興し、モンスターを累計6体討伐しよう",
-      check: (s) => s.stats.restored >= 3 && s.stats.slain >= 6, rewardG: 450,
-      scenes: [
-        { sp: "ソル", txt: "おお…かつての賑わいが少しずつ戻ってきたのう。" },
-        { sp: "ソル", txt: "森の奥には手強い『コケ岩ゴーレム』も現れる。『錆びた鍛冶工房』を直せば攻撃力が上がって戦いやすくなるぞ。" }
+      step: 3, npc: "ren", title: "レンに話しかけよう",
+      goal: "町にいる鍛冶師【レン】に近づいて話そう",
+      dialogue: [
+        "レン: おお、お前が噂の冒険者か！俺は鍛冶師のレンだ。",
+        "レン: 町の跡地（瓦礫）に素材を集めて近づけば、施設を復興できるぜ。",
+        "レン: まずはどこか1つ跡地を復興させて、俺に報告してくれ！"
       ]
     },
     {
-      chapter: 4, title: "第4章：ソラリス灯台の再点火",
-      goalText: "『ソラリス灯台跡』を復興しよう（クリア後も自由に冒険可能！）",
-      check: (s) => !!s.restored["ruin_beacon"], rewardG: 1500,
-      scenes: [
-        { sp: "ソル", txt: "ついに……ソラリス灯台が再び雲海を照らす日が来たか！" },
-        { sp: "ライラ", txt: "見て！遠くの浮遊島からもいくつも光の合図が返ってきてるよ！" },
-        { sp: "システム", txt: "おめでとうございます！メインストーリー完全クリア！これからも自由に畑・討伐・実績コンプを楽しんでね。" }
+      step: 4, npc: "ren", title: "町の跡地を1つ復興しよう",
+      goal: "『噴水跡』などを1つ復興し、【レン】に報告しよう",
+      req: (s) => s.stats.restored >= 1,
+      rewardG: 250,
+      dialogue: [
+        "レン: 素晴らしい腕前だ！ほら、報酬の250Gだ！",
+        "レン: 北のポータルから行ける『古代灯台の丘』に、灯台守の【ソル】がいる。会いに行ってくれ！"
+      ]
+    },
+    {
+      step: 5, npc: "sol", title: "古代灯台の丘のソルに会おう",
+      goal: "北のポータルから『古代灯台の丘』へ行き、【ソル】に話そう",
+      dialogue: [
+        "ソル: おお…ここまで来てくれたか。わしは灯台守のソルじゃ。",
+        "ソル: 雲海を照らす『ソラリス灯台跡』が消えて久しい……。",
+        "ソル: どうか森で素材を集め、この丘の灯台を復興させてくれぬか！"
+      ]
+    },
+    {
+      step: 6, npc: "sol", title: "ソラリス灯台を復興しよう",
+      goal: "『古代灯台の丘』の灯台跡を復興し、【ソル】に報告しよう",
+      req: (s) => !!s.restored["ruin_beacon"],
+      rewardG: 1000,
+      dialogue: [
+        "ソル: おおお……！ついにソラリス灯台に光が戻ったぞ！",
+        "ソル: お前はこの浮遊島の救世主じゃ。これからも自由に冒険を続けておくれ！（メインストーリー完全クリア）"
       ]
     }
   ],
   ACHIEVEMENTS: [
     { id: "first_kill", name: "初めての討伐", desc: "モンスターを1体倒す", check: (s) => s.stats.slain >= 1 },
     { id: "hunter", name: "天空のハンター", desc: "モンスターを10体倒す", check: (s) => s.stats.slain >= 10 },
-    { id: "first_restore", name: "復興の第一歩", desc: "町の跡地を1つ復興する", check: (s) => s.stats.restored >= 1 },
-    { id: "all_restore", name: "完全復興マスター", desc: "全ての跡地（5ヶ所）を復興", check: (s) => s.stats.restored >= 5 },
-    { id: "rich", name: "ソラリス長者", desc: "所持金 1500G 以上", check: (s) => s.gold >= 1500 }
+    { id: "first_restore", name: "復興の第一歩", desc: "跡地を1つ復興する", check: (s) => s.stats.restored >= 1 },
+    { id: "all_restore", name: "完全復興マスター", desc: "全ての跡地（4ヶ所）を復興", check: (s) => s.stats.restored >= 4 }
   ]
 };

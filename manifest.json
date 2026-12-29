@@ -1,7 +1,7 @@
 {
-  "name": "ソラリス・バレー — 3D天空島アクション開拓RPG",
-  "short_name": "ソラリス",
-  "description": "主人公を操作して3Dの浮遊島を冒険！町の跡地復興、森でのモンスター討伐、素材集め、畑・建築・全6章のストーリーを楽しむPWA 3Dアクション開拓RPG",
+  "name": "ソラリス・バレー v4 — 3Dエリア探索＆NPCストーリーRPG",
+  "short_name": "ソラリスv4",
+  "description": "ソラリスの町・試練の森・古代の丘を場面切り替えで冒険！NPCと会話してストーリーを進め、町の跡地復興とモンスター討伐を楽しむ3Dアクション開拓RPG",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
