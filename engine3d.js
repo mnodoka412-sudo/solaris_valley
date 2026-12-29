@@ -1,4 +1,4 @@
-// Anime Cel-Shaded 3D Third-Person Engine v6 (Genshin-inspired atmosphere & textures!)
+// Anime Cel-Shaded 3D Third-Person Engine v7 (Perspective ground & character rotation!)
 class OpenWorld3DEngine {
   constructor(canvas) {
     this.canvas = canvas;
@@ -12,27 +12,10 @@ class OpenWorld3DEngine {
 
     this.particles = [];
     this.floatingTexts = [];
-    this.textures = {};
-    this._preloadTextures();
 
     this._setupCameraDrag();
     this.resize();
     window.addEventListener("resize", () => this.resize());
-  }
-
-  _preloadTextures() {
-    const paths = [
-      "./textures/grass_town.png",
-      "./textures/grass_forest.png",
-      "./textures/stone_cave.png",
-      "./textures/stone_ruins.png",
-      "./textures/sand_beach.png"
-    ];
-    for (const p of paths) {
-      const img = new Image();
-      img.src = p;
-      this.textures[p] = img;
-    }
   }
 
   resize() {
@@ -95,7 +78,11 @@ class OpenWorld3DEngine {
     this.floatingTexts.push({ x: wx, y: 1.9, z: wz, text, color, life: 1 });
   }
 
-  // Soft anime contact shadow on the ground
+  _rotateXZ(dx, dz, yaw) {
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    return [dx * c - dz * s, dx * s + dz * c];
+  }
+
   _drawShadow(cx, cz, rx, camX, camY, camZ) {
     const p = this.project(cx, 0.02, cz, camX, camY, camZ);
     if (!p) return;
@@ -107,28 +94,29 @@ class OpenWorld3DEngine {
     this.ctx.fill();
   }
 
-  // Cel-shaded 3D box with directional lighting + crisp anime outline!
-  _drawCelBox(cx, baseY, cz, w, h, d, color, camX, camY, camZ, outlineColor = "rgba(22,30,46,0.42)") {
+  _drawCelBox(cx, baseY, cz, w, h, d, color, camX, camY, camZ, outlineColor = "rgba(22,30,46,0.42)", yaw = 0) {
     const hw = w / 2, hd = d / 2;
-    const pts = [
-      this.project(cx - hw, baseY, cz - hd, camX, camY, camZ),
-      this.project(cx + hw, baseY, cz - hd, camX, camY, camZ),
-      this.project(cx + hw, baseY, cz + hd, camX, camY, camZ),
-      this.project(cx - hw, baseY, cz + hd, camX, camY, camZ),
-      this.project(cx - hw, baseY + h, cz - hd, camX, camY, camZ),
-      this.project(cx + hw, baseY + h, cz - hd, camX, camY, camZ),
-      this.project(cx + hw, baseY + h, cz + hd, camX, camY, camZ),
-      this.project(cx - hw, baseY + h, cz + hd, camX, camY, camZ)
+    const localCorners = [
+      [-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]
     ];
+    const pts = [];
+    for (const [lx, lz] of localCorners) {
+      const [rx, rz] = this._rotateXZ(lx, lz, yaw);
+      pts.push(this.project(cx + rx, baseY, cz + rz, camX, camY, camZ));
+    }
+    for (const [lx, lz] of localCorners) {
+      const [rx, rz] = this._rotateXZ(lx, lz, yaw);
+      pts.push(this.project(cx + rx, baseY + h, cz + rz, camX, camY, camZ));
+    }
     if (pts.some(p => !p)) return;
     const ctx = this.ctx;
     const isHex = color[0] === "#";
     const faces = [
-      { idx: [0,1,5,4], shade: 0.90 }, // Front/Back
-      { idx: [1,2,6,5], shade: 1.04 }, // Right (Lit by sun)
-      { idx: [2,3,7,6], shade: 0.78 }, // Shadow side
-      { idx: [3,0,4,7], shade: 0.86 }, // Left
-      { idx: [4,5,6,7], shade: 1.16 }  // Top highlight
+      { idx: [0,1,5,4], shade: 0.90 },
+      { idx: [1,2,6,5], shade: 1.04 },
+      { idx: [2,3,7,6], shade: 0.78 },
+      { idx: [3,0,4,7], shade: 0.86 },
+      { idx: [4,5,6,7], shade: 1.16 }
     ];
     for (const f of faces) {
       ctx.fillStyle = isHex ? this._shadeHex(color, f.shade) : color;
@@ -147,30 +135,39 @@ class OpenWorld3DEngine {
     }
   }
 
-  _drawHumanoid(x, z, tunic, hair, skin, walking, camX, camY, camZ, attackTimer = 0) {
+  _drawHumanoid(x, z, tunic, hair, skin, walking, camX, camY, camZ, attackTimer = 0, yaw = 0) {
     this._drawShadow(x, z, 0.45, camX, camY, camZ);
     const t = this.time * 12;
     const swing = walking ? Math.sin(t) * 0.16 : 0;
     const bob = walking ? Math.abs(Math.sin(t)) * 0.08 : 0;
 
-    // Legs & Boots
-    this._drawCelBox(x - 0.12, 0 + Math.max(0, swing), z, 0.16, 0.56, 0.16, "#2c3a4f", camX, camY, camZ);
-    this._drawCelBox(x + 0.12, 0 + Math.max(0, -swing), z, 0.16, 0.56, 0.16, "#2c3a4f", camX, camY, camZ);
-    // Tunic / Cloak
-    this._drawCelBox(x, 0.56 + bob, z, 0.46, 0.62, 0.30, tunic, camX, camY, camZ);
-    // Belt accent
-    this._drawCelBox(x, 0.68 + bob, z, 0.48, 0.09, 0.32, "#ffd86b", camX, camY, camZ);
-    // Arms
-    this._drawCelBox(x - 0.31, 0.60 + bob - swing * 0.5, z, 0.14, 0.50, 0.14, tunic, camX, camY, camZ);
-    this._drawCelBox(x + 0.31, 0.60 + bob + swing * 0.5, z, 0.14, 0.50, 0.14, tunic, camX, camY, camZ);
-    // Head
-    this._drawCelBox(x, 1.18 + bob, z, 0.38, 0.38, 0.36, skin, camX, camY, camZ);
-    // Layered Anime Hair
-    this._drawCelBox(x, 1.46 + bob, z, 0.42, 0.18, 0.40, hair, camX, camY, camZ);
-    this._drawCelBox(x, 1.24 + bob, z + 0.17, 0.40, 0.24, 0.10, hair, camX, camY, camZ);
+    const place = (lx, lz) => {
+      const [rx, rz] = this._rotateXZ(lx, lz, yaw);
+      return [x + rx, z + rz];
+    };
+
+    const [lx1, lz1] = place(-0.12, 0);
+    const [lx2, lz2] = place(0.12, 0);
+    this._drawCelBox(lx1, 0 + Math.max(0, swing), lz1, 0.16, 0.56, 0.16, "#2c3a4f", camX, camY, camZ, undefined, yaw);
+    this._drawCelBox(lx2, 0 + Math.max(0, -swing), lz2, 0.16, 0.56, 0.16, "#2c3a4f", camX, camY, camZ, undefined, yaw);
+
+    this._drawCelBox(x, 0.56 + bob, z, 0.46, 0.62, 0.30, tunic, camX, camY, camZ, undefined, yaw);
+    this._drawCelBox(x, 0.68 + bob, z, 0.48, 0.09, 0.32, "#ffd86b", camX, camY, camZ, undefined, yaw);
+
+    const [ax1, az1] = place(-0.31, 0);
+    const [ax2, az2] = place(0.31, 0);
+    this._drawCelBox(ax1, 0.60 + bob - swing * 0.5, az1, 0.14, 0.50, 0.14, tunic, camX, camY, camZ, undefined, yaw);
+    this._drawCelBox(ax2, 0.60 + bob + swing * 0.5, az2, 0.14, 0.50, 0.14, tunic, camX, camY, camZ, undefined, yaw);
+
+    this._drawCelBox(x, 1.18 + bob, z, 0.38, 0.38, 0.36, skin, camX, camY, camZ, undefined, yaw);
+    this._drawCelBox(x, 1.46 + bob, z, 0.42, 0.18, 0.40, hair, camX, camY, camZ, undefined, yaw);
+    // Back hair / ponytail faces away from front (+Z in local space)
+    const [bx, bz] = place(0, 0.17);
+    this._drawCelBox(bx, 1.24 + bob, bz, 0.40, 0.24, 0.10, hair, camX, camY, camZ, undefined, yaw);
 
     if (attackTimer > 0) {
-      const p = this.project(x, 1.0, z - 0.9, camX, camY, camZ);
+      const [sx, sz] = place(0, -0.9);
+      const p = this.project(sx, 1.0, sz, camX, camY, camZ);
       if (p) {
         const ctx = this.ctx;
         ctx.save();
@@ -213,7 +210,6 @@ class OpenWorld3DEngine {
 
   _drawSkyAndBackdrop(sceneDef, horizonY) {
     const ctx = this.ctx;
-    // Anime Sky Gradient
     const sg = ctx.createLinearGradient(0, 0, 0, Math.max(120, horizonY + 40));
     sg.addColorStop(0, sceneDef.skyTop);
     sg.addColorStop(0.55, sceneDef.skyMid);
@@ -221,7 +217,6 @@ class OpenWorld3DEngine {
     ctx.fillStyle = sg;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // Glowing Anime Sun (shifts with camera yaw!)
     const sunX = this.width * 0.72 - Math.sin(this.camYaw) * this.width * 0.45;
     const sunY = Math.max(54, horizonY * 0.42);
     const sunGrad = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 120);
@@ -231,7 +226,6 @@ class OpenWorld3DEngine {
     ctx.fillStyle = sunGrad;
     ctx.beginPath(); ctx.arc(sunX, sunY, 120, 0, Math.PI * 2); ctx.fill();
 
-    // Fluffy Anime Clouds (parallax)
     ctx.fillStyle = "rgba(255, 255, 255, 0.58)";
     for (let i = 0; i < 6; i++) {
       const cx = ((i * 260 + this.time * 8 - this.camYaw * 180) % (this.width + 260) + (this.width + 260)) % (this.width + 260) - 130;
@@ -243,7 +237,6 @@ class OpenWorld3DEngine {
       ctx.fill();
     }
 
-    // Distant Layered Anime Mountains (atmospheric perspective!)
     const drawRidge = (color, amp, baseH, freq, shift) => {
       ctx.fillStyle = color;
       ctx.beginPath();
@@ -261,6 +254,36 @@ class OpenWorld3DEngine {
     drawRidge("rgba(68, 118, 148, 0.52)", 34, 6, 0.0068, 1.9);
   }
 
+  _drawPerspectiveGround(sceneDef, camX, camY, camZ, horizonY) {
+    const ctx = this.ctx;
+    // Clean, seamless base ground fill (no fixed screen-space tile seams!)
+    const gGrad = ctx.createLinearGradient(0, horizonY, 0, this.height);
+    gGrad.addColorStop(0, sceneDef.skyBot);
+    gGrad.addColorStop(0.14, this._shadeHex(sceneDef.ground, 1.06));
+    gGrad.addColorStop(0.55, sceneDef.ground);
+    gGrad.addColorStop(1, this._shadeHex(sceneDef.groundAlt || sceneDef.ground, 0.88));
+    ctx.fillStyle = gGrad;
+    ctx.fillRect(0, horizonY, this.width, this.height - horizonY);
+
+    // Subtle 3D world-space ground lines that move with the camera & player
+    const half = sceneDef.size / 2;
+    const step = 4;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.lineWidth = 1;
+    for (let v = -half; v <= half; v += step) {
+      const p1 = this.project(v, 0.01, -half, camX, camY, camZ);
+      const p2 = this.project(v, 0.01, half, camX, camY, camZ);
+      if (p1 && p2) {
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
+      const h1 = this.project(-half, 0.01, v, camX, camY, camZ);
+      const h2 = this.project(half, 0.01, v, camX, camY, camZ);
+      if (h1 && h2) {
+        ctx.beginPath(); ctx.moveTo(h1.x, h1.y); ctx.lineTo(h2.x, h2.y); ctx.stroke();
+      }
+    }
+  }
+
   render(state, sceneDef, props, player, monsters, ruins, questNpcId) {
     this.time += 0.016;
     const ctx = this.ctx;
@@ -271,29 +294,8 @@ class OpenWorld3DEngine {
     const horizonY = this.height * (0.52 - Math.tan(this.camPitch) * 0.45);
 
     this._drawSkyAndBackdrop(sceneDef, horizonY);
+    this._drawPerspectiveGround(sceneDef, camX, camY, camZ, horizonY);
 
-    // Textured Ground Plane
-    const texImg = sceneDef.tex ? this.textures[sceneDef.tex] : null;
-    if (texImg && texImg.complete && texImg.naturalWidth > 0) {
-      const pat = ctx.createPattern(texImg, "repeat");
-      ctx.save();
-      ctx.fillStyle = pat;
-      ctx.fillRect(0, horizonY, this.width, this.height - horizonY);
-      ctx.restore();
-    } else {
-      ctx.fillStyle = sceneDef.ground;
-      ctx.fillRect(0, horizonY, this.width, this.height - horizonY);
-    }
-
-    // Soft atmospheric fog near horizon so ground blends seamlessly into distant mountains!
-    const fogGrad = ctx.createLinearGradient(0, horizonY, 0, horizonY + (this.height - horizonY) * 0.52);
-    fogGrad.addColorStop(0, sceneDef.skyBot);
-    fogGrad.addColorStop(0.28, sceneDef.fogColor || "rgba(212,238,252,0.35)");
-    fogGrad.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = fogGrad;
-    ctx.fillRect(0, horizonY, this.width, this.height - horizonY);
-
-    // Depth-sorted 3D Objects
     const drawList = [];
     const pushObj = (x, z, fn) => {
       const p = this.project(x, 0.5, z, camX, camY, camZ);
@@ -351,7 +353,7 @@ class OpenWorld3DEngine {
 
     for (const npc of sceneDef.npcs) {
       pushObj(npc.x, npc.z, () => {
-        this._drawHumanoid(npc.x, npc.z, npc.tunic, npc.hair, npc.skin, false, camX, camY, camZ, 0);
+        this._drawHumanoid(npc.x, npc.z, npc.tunic, npc.hair, npc.skin, false, camX, camY, camZ, 0, Math.PI);
         const lp = this.project(npc.x, 2.15, npc.z, camX, camY, camZ);
         if (lp) {
           ctx.fillStyle = "#ffffff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
@@ -369,13 +371,12 @@ class OpenWorld3DEngine {
     }
 
     pushObj(player.x, player.z, () => {
-      this._drawHumanoid(player.x, player.z, "#45aaf2", "#4b3832", "#ffd9b3", player.moving, camX, camY, camZ, player.attackTimer);
+      this._drawHumanoid(player.x, player.z, "#45aaf2", "#4b3832", "#ffd9b3", player.moving, camX, camY, camZ, player.attackTimer, player.yaw);
     });
 
     drawList.sort((a, b) => b.depth - a.depth);
     for (const d of drawList) d.draw();
 
-    // Particles & Floating Texts
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const pt = this.particles[i];
       pt.x += pt.vx; pt.y += pt.vy; pt.z += pt.vz; pt.life -= 0.03;

@@ -1,5 +1,5 @@
 (() => {
-  const SAVE_KEY = "solaris_valley_save_v6";
+  const SAVE_KEY = "solaris_valley_save_v7";
   const DATA = window.GAME_DATA;
 
   function buildProps(sceneId) {
@@ -34,7 +34,7 @@
   const fadeEl = document.getElementById("fade-overlay");
 
   let currentDef = DATA.SCENES[state.scene];
-  const player = { x: 0, z: 2, moving: false, attackTimer: 0, attackCd: 0 };
+  const player = { x: 0, z: 2, yaw: 0, moving: false, attackTimer: 0, attackCd: 0 };
   let monsters = [];
   let portalCooldown = 0;
 
@@ -234,6 +234,9 @@
       const rx = Math.cos(engine.camYaw), rz = Math.sin(engine.camYaw);
       const mx = fx * fwd + rx * right;
       const mz = fz * fwd + rz * right;
+      const targetYaw = Math.atan2(mx, mz);
+      const diff = Math.atan2(Math.sin(targetYaw - player.yaw), Math.cos(targetYaw - player.yaw));
+      player.yaw += diff * Math.min(1, dt * 14);
       const bound = currentDef.size / 2 - 1.2;
       player.x = Math.max(-bound, Math.min(bound, player.x + mx * 6.5 * dt));
       player.z = Math.max(-bound, Math.min(bound, player.z + mz * 6.5 * dt));
