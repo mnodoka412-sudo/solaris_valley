@@ -1,22 +1,14 @@
 {
-  "name": "ソラリス・バレー — 3D天空島開拓シミュレーション",
+  "name": "ソラリス・バレー — 3D天空島アクション開拓RPG",
   "short_name": "ソラリス",
-  "description": "3Dの浮遊島を開拓し、畑・建築・釣・鉱・住民との絆・全6章のストーリーを楽しむ本格PWAシミュレーションゲーム",
+  "description": "主人公を操作して3Dの浮遊島を冒険！町の跡地復興、森でのモンスター討伐、素材集め、畑・建築・全6章のストーリーを楽しむPWA 3Dアクション開拓RPG",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0e1826",
   "theme_color": "#1a3047",
   "icons": [
-    {
-      "src": "./icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "./icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

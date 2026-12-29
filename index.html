@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>ソラリス・バレー | 3D天空島開拓シミュレーション</title>
+  <title>ソラリス・バレー | 3D天空島アクション開拓RPG</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -17,9 +17,9 @@
   <div class="hud-top">
     <div class="pill-group">
       <div class="pill day"><span id="hud-day">春 1日</span></div>
-      <div class="pill">🪙 <span class="val" id="hud-gold">260G</span></div>
-      <div class="pill">🪵 <span id="hud-res">木6 石4</span></div>
-      <div class="pill stamina">⚡ <span class="val" id="hud-stamina">100</span></div>
+      <div class="pill hp">❤️ <span class="val" id="hud-hp">100</span></div>
+      <div class="pill">🪙 <span class="val" id="hud-gold">180G</span></div>
+      <div class="pill"><span id="hud-res">木6 石5 💧1</span></div>
     </div>
     <div class="pill-group">
       <button class="pill pill-btn" id="btn-reset">↻ 初期化</button>
@@ -30,42 +30,43 @@
     <div class="q-title" id="q-title">第1章：目覚めた浮遊島</div>
     <div class="q-desc" id="q-desc">タップしてストーリーを読む</div>
   </div>
+  <div class="zone-badge" id="zone-badge">🌱 草原の畑</div>
 
-  <div class="tile-info" id="tile-info"></div>
   <div class="toast" id="toast"></div>
+
+  <!-- Virtual D-pad for smartphone -->
+  <div class="dpad">
+    <div class="empty"></div><button data-dir="up">▲</button><div class="empty"></div>
+    <button data-dir="left">◀</button><div class="empty"></div><button data-dir="right">▶</button>
+    <div class="empty"></div><button data-dir="down">▼</button><div class="empty"></div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="action-pad">
+    <button class="act-btn interact" id="btn-interact"><span class="ico">🔨</span>復興/畑</button>
+    <button class="act-btn attack" id="btn-attack"><span class="ico">⚔️</span>攻撃</button>
+  </div>
 
   <div class="hud-bottom">
     <div class="nav-row">
-      <button class="nav-btn" id="btn-seed">🌱 種</button>
-      <button class="nav-btn" id="btn-build">🏗 建築</button>
-      <button class="nav-btn" id="btn-villagers">💬 住民</button>
-      <button class="nav-btn" id="btn-codex">📖 図鑑</button>
+      <button class="nav-btn" id="btn-ruins">🏘 復興リスト</button>
+      <button class="nav-btn" id="btn-codex">📖 実績</button>
       <button class="nav-btn primary" id="btn-next-day">🌙 次の日へ</button>
-    </div>
-    <div class="toolbar">
-      <button class="tool-btn active" data-tool="hoe"><span class="ico">⛏️</span>耕す</button>
-      <button class="tool-btn" data-tool="seed"><span class="ico">🌱</span>種まき</button>
-      <button class="tool-btn" data-tool="water"><span class="ico">💧</span>水やり</button>
-      <button class="tool-btn" data-tool="harvest"><span class="ico">✨</span>収穫/採取</button>
-      <button class="tool-btn" data-tool="inspect"><span class="ico">🔍</span>調べる</button>
     </div>
   </div>
 
   <div class="modal-backdrop" id="modal-backdrop">
     <div class="modal">
-      <div class="modal-header">
-        <h2 id="modal-title">タイトル</h2>
-        <button class="close-btn" id="modal-close">×</button>
-      </div>
+      <div class="modal-header"><h2 id="modal-title">タイトル</h2><button class="close-btn" id="modal-close">×</button></div>
       <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
 
   <div id="title-screen">
     <h1>ソラリス・バレー</h1>
-    <p class="subtitle">雲海に浮かぶ3D天空島を開拓し、畑・建築・釣り・採掘・住民との絆・全6章のストーリーを楽しむ本格PWAシミュレーションゲーム</p>
+    <p class="subtitle">主人公を操作して3Dの浮遊島を冒険！森でモンスターを討伐して素材を集め、町の跡地を復興させるPWAアクション開拓RPG</p>
     <button class="start-btn" id="start-btn">▶ はじめる / つづきから</button>
-    <div class="start-hint">ドラッグで3D回転・ピンチで拡大縮小・自動セーブ対応</div>
+    <div class="start-hint">PC: WASDで移動 / Spaceで攻撃 / Eで復興・畑<br>スマホ: 画面下の十字キー＆ボタン / ドラッグでカメラ回転</div>
   </div>
 
   <script src="./game_data.js"></script>
