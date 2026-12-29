@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a3047" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>ソラリス・バレー | 3D天空島開拓シミュレーション</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <div class="hud-top">
+    <div class="pill-group">
+      <div class="pill day"><span id="hud-day">春 1日</span></div>
+      <div class="pill">🪙 <span class="val" id="hud-gold">260G</span></div>
+      <div class="pill">🪵 <span id="hud-res">木6 石4</span></div>
+      <div class="pill stamina">⚡ <span class="val" id="hud-stamina">100</span></div>
+    </div>
+    <div class="pill-group">
+      <button class="pill pill-btn" id="btn-reset">↻ 初期化</button>
+    </div>
+  </div>
+
+  <div class="quest-banner" id="quest-banner">
+    <div class="q-title" id="q-title">第1章：目覚めた浮遊島</div>
+    <div class="q-desc" id="q-desc">タップしてストーリーを読む</div>
+  </div>
+
+  <div class="tile-info" id="tile-info"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="hud-bottom">
+    <div class="nav-row">
+      <button class="nav-btn" id="btn-seed">🌱 種</button>
+      <button class="nav-btn" id="btn-build">🏗 建築</button>
+      <button class="nav-btn" id="btn-villagers">💬 住民</button>
+      <button class="nav-btn" id="btn-codex">📖 図鑑</button>
+      <button class="nav-btn primary" id="btn-next-day">🌙 次の日へ</button>
+    </div>
+    <div class="toolbar">
+      <button class="tool-btn active" data-tool="hoe"><span class="ico">⛏️</span>耕す</button>
+      <button class="tool-btn" data-tool="seed"><span class="ico">🌱</span>種まき</button>
+      <button class="tool-btn" data-tool="water"><span class="ico">💧</span>水やり</button>
+      <button class="tool-btn" data-tool="harvest"><span class="ico">✨</span>収穫/採取</button>
+      <button class="tool-btn" data-tool="inspect"><span class="ico">🔍</span>調べる</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">タイトル</h2>
+        <button class="close-btn" id="modal-close">×</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="title-screen">
+    <h1>ソラリス・バレー</h1>
+    <p class="subtitle">雲海に浮かぶ3D天空島を開拓し、畑・建築・釣り・採掘・住民との絆・全6章のストーリーを楽しむ本格PWAシミュレーションゲーム</p>
+    <button class="start-btn" id="start-btn">▶ はじめる / つづきから</button>
+    <div class="start-hint">ドラッグで3D回転・ピンチで拡大縮小・自動セーブ対応</div>
+  </div>
+
+  <script src="./game_data.js"></script>
+  <script src="./engine3d.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

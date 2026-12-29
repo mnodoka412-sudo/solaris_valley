@@ -1,0 +1,22 @@
+{
+  "name": "ソラリス・バレー — 3D天空島開拓シミュレーション",
+  "short_name": "ソラリス",
+  "description": "3Dの浮遊島を開拓し、畑・建築・釣・鉱・住民との絆・全6章のストーリーを楽しむ本格PWAシミュレーションゲーム",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e1826",
+  "theme_color": "#1a3047",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
