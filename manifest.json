@@ -1,7 +1,7 @@
 {
-  "name": "ソラリス・バレー v5 — 3D背後視点オープン探索RPG",
-  "short_name": "ソラリスv5",
-  "description": "原神風の背後追従3D視点で6つの広大なエリアを冒険！NPC会話でストーリーを進め、町の跡地復興とモンスター討伐を楽しむPWA 3DアクションRPG",
+  "name": "ソラリス・バレー v6 — アニメ調3Dオープン探索RPG",
+  "short_name": "ソラリスv6",
+  "description": "カスタムテクスチャ＆セルシェーディング（アニメ調）の背後視点3Dオープン探索RPG PWA",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",

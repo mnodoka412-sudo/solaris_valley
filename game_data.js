@@ -5,7 +5,7 @@ window.GAME_DATA = {
     town: {
       id: "town", name: "🏘 ソラリスの町", size: 28,
       skyTop: "#2464a8", skyMid: "#62b0e8", skyBot: "#d4eefc",
-      fogColor: "rgba(212,238,252,0.18)", ground: "#5ab86c", groundAlt: "#4fa860",
+      fogColor: "rgba(212,238,252,0.18)", ground: "#5ab86c", groundAlt: "#4fa860", tex: "./textures/grass_town.png",
       portals: [
         { x: 11, z: 0, to: "forest", spawnX: -10, spawnZ: 0, label: "→ モンスターの森" },
         { x: 0, z: -11, to: "ruins_hill", spawnX: 0, spawnZ: 10, label: "↑ 古代灯台の丘" },
@@ -22,7 +22,7 @@ window.GAME_DATA = {
     forest: {
       id: "forest", name: "🌲 モンスターの森", size: 30,
       skyTop: "#143d32", skyMid: "#2c6e58", skyBot: "#87bfa6",
-      fogColor: "rgba(135,191,166,0.22)", ground: "#357847", groundAlt: "#2d693d",
+      fogColor: "rgba(135,191,166,0.22)", ground: "#357847", groundAlt: "#2d693d", tex: "./textures/grass_forest.png",
       portals: [
         { x: -12, z: 0, to: "town", spawnX: 9, spawnZ: 0, label: "← ソラリスの町" },
         { x: 12, z: 0, to: "cave", spawnX: -10, spawnZ: 0, label: "→ 結晶の洞窟" }
@@ -33,7 +33,7 @@ window.GAME_DATA = {
     cave: {
       id: "cave", name: "⛏ 結晶の洞窟", size: 28,
       skyTop: "#161b33", skyMid: "#28355e", skyBot: "#4b5d8f",
-      fogColor: "rgba(75,93,143,0.28)", ground: "#3b4357", groundAlt: "#31384a",
+      fogColor: "rgba(75,93,143,0.28)", ground: "#3b4357", groundAlt: "#31384a", tex: "./textures/stone_cave.png",
       portals: [
         { x: -11, z: 0, to: "forest", spawnX: 10, spawnZ: 0, label: "← モンスターの森" }
       ],
@@ -45,7 +45,7 @@ window.GAME_DATA = {
     ruins_hill: {
       id: "ruins_hill", name: "🏛 古代灯台の丘", size: 28,
       skyTop: "#243b6b", skyMid: "#5b6ea8", skyBot: "#e0c8b6",
-      fogColor: "rgba(224,200,182,0.22)", ground: "#8a99a8", groundAlt: "#798896",
+      fogColor: "rgba(224,200,182,0.22)", ground: "#8a99a8", groundAlt: "#798896", tex: "./textures/stone_ruins.png",
       portals: [
         { x: 0, z: 11, to: "town", spawnX: 0, spawnZ: -9, label: "↓ ソラリスの町" }
       ],
@@ -57,7 +57,7 @@ window.GAME_DATA = {
     market: {
       id: "market", name: "🎪 風の市場", size: 26,
       skyTop: "#2c6ea8", skyMid: "#6cb8e8", skyBot: "#f5e6cc",
-      fogColor: "rgba(245,230,204,0.18)", ground: "#c9b38c", groundAlt: "#bda57e",
+      fogColor: "rgba(245,230,204,0.18)", ground: "#c9b38c", groundAlt: "#bda57e", tex: "./textures/sand_beach.png",
       portals: [
         { x: 11, z: 0, to: "town", spawnX: -9, spawnZ: 0, label: "→ ソラリスの町" }
       ],
@@ -69,7 +69,7 @@ window.GAME_DATA = {
     beach: {
       id: "beach", name: "🌊 雲海の浜辺", size: 28,
       skyTop: "#1a75a8", skyMid: "#4db8e8", skyBot: "#d9f4ff",
-      fogColor: "rgba(217,244,255,0.20)", ground: "#e8d5a7", groundAlt: "#dec895",
+      fogColor: "rgba(217,244,255,0.20)", ground: "#e8d5a7", groundAlt: "#dec895", tex: "./textures/sand_beach.png",
       portals: [
         { x: 0, z: -11, to: "town", spawnX: 0, spawnZ: 9, label: "↑ ソラリスの町" }
       ],

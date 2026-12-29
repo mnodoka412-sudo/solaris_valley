@@ -1,14 +1,9 @@
-const CACHE_NAME = 'solaris-valley-v5';
+const CACHE_NAME = 'solaris-valley-v6';
 const ASSETS = [
-  './',
-  './index.html',
-  './style.css',
-  './engine3d.js',
-  './game_data.js',
-  './app.js',
-  './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './', './index.html', './style.css', './engine3d.js', './game_data.js', './app.js', './manifest.json',
+  './icons/icon-192.png', './icons/icon-512.png',
+  './textures/grass_town.png', './textures/grass_forest.png', './textures/stone_cave.png',
+  './textures/stone_ruins.png', './textures/sand_beach.png'
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
